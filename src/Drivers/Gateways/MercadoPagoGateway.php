@@ -48,6 +48,8 @@ final class MercadoPagoGateway implements PaymentGatewayInterface
         private readonly bool $allowUnsignedWebhooks = false,
         /** P-07: antigüedad máxima de la firma en segundos. 0 = sin límite (comportamiento anterior). */
         private readonly int $signatureToleranceSeconds = 0,
+        /** P-14: tipos de pago que no se ofrecen (p. ej. ticket, atm, bank_transfer). Vacío = todos. */
+        private readonly array $excludedPaymentTypes = [],
     ) {}
 
     public function createIntent(PaymentIntentData $data): GatewayResponse
@@ -76,6 +78,10 @@ final class MercadoPagoGateway implements PaymentGatewayInterface
                     ],
                     'auto_return'          => 'approved',
                     'notification_url'     => $this->notificationUrl,
+                ], $this->excludedPaymentTypes === [] ? [] : [
+                    'payment_methods' => [
+                        'excluded_payment_types' => array_map(fn (string $id) => ['id' => $id], array_values($this->excludedPaymentTypes)),
+                    ],
                 ], $data->expiresAt === null ? [] : [
                     // P-13: sin esto, la preferencia se puede pagar después de que la app la dio por vencida.
                     'expires'            => true,
