@@ -54,7 +54,7 @@ final class MercadoPagoGateway implements PaymentGatewayInterface
     {
         try {
             $response = Http::withToken($this->accessToken)
-                ->post(self::API_BASE . '/checkout/preferences', [
+                ->post(self::API_BASE . '/checkout/preferences', array_merge([
                     'external_reference' => $data->publicId,
                     'items' => [
                         [
@@ -76,7 +76,11 @@ final class MercadoPagoGateway implements PaymentGatewayInterface
                     ],
                     'auto_return'          => 'approved',
                     'notification_url'     => $this->notificationUrl,
-                ]);
+                ], $data->expiresAt === null ? [] : [
+                    // P-13: sin esto, la preferencia se puede pagar después de que la app la dio por vencida.
+                    'expires'            => true,
+                    'expiration_date_to' => $data->expiresAt->format('Y-m-d\TH:i:s.vP'),
+                ]));
 
             if (! $response->successful()) {
                 Log::error('[MercadoPago] createIntent failed', [

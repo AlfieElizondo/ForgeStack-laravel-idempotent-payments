@@ -33,6 +33,7 @@ final class CreatePaymentIntent
         string $description,
         string $customerEmail,
         string $customerName,
+        ?\DateTimeInterface $expiresAt = null,
     ): PaymentIntent {
         $data = new PaymentIntentData(
             publicId:      (string) Str::ulid(),
@@ -41,6 +42,7 @@ final class CreatePaymentIntent
             description:   $description,
             customerEmail: $customerEmail,
             customerName:  $customerName,
+            expiresAt:     $expiresAt,
         );
 
         $response = $this->gateway->createIntent($data);

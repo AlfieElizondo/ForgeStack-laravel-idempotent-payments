@@ -13,6 +13,8 @@ final readonly class PaymentIntentData
         public string $description,
         public string $customerEmail,
         public string $customerName,
+        /** P-13: hasta cuándo se puede pagar. Nulo = sin vencimiento. */
+        public ?\DateTimeInterface $expiresAt = null,
     ) {}
 
     public function toArray(): array
